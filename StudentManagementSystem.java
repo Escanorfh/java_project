@@ -1,48 +1,56 @@
-import java.util.ArrayList;
+import java.util.*;
 import java.util.Scanner;
 
 public class StudentManagementSystem {
-    private ArrayList<Student> students;
+    private Map<String, Student> students;
     private Scanner scanner;
+    private DataStorage dataStorage;
 
     public StudentManagementSystem() {
-        students = new ArrayList<>();
+        students = new HashMap<>();
         scanner = new Scanner(System.in);
+        dataStorage = new DataStorage();
+
+        // تحميل البيانات المخزنة عند البدء
+        List<Student> loaded = dataStorage.loadStudents();
+        for (Student s : loaded) {
+            students.put(s.getId(), s);
+        }
+        System.out.println("🚀 System started successfully!");
     }
 
     public void addStudent(Student student) {
-        students.add(student);
-        System.out.println("Student added successfully!");
+        if (students.containsKey(student.getId())) {
+            System.out.println("⚠️ Student ID already exists!");
+            return;
+        }
+        students.put(student.getId(), student);
+        dataStorage.saveStudents(new ArrayList<>(students.values()));
+        System.out.println("✅ Student added successfully!");
     }
 
     public Student searchById(String id) {
-        for (Student s : students) {
-            if (s.getId().equals(id)) {
-                return s;
-            }
-        }
-        return null;
+        return students.get(id);
     }
 
     public boolean deleteStudent(String id) {
-        Student student = searchById(id);
-        if (student != null) {
-            students.remove(student);
-            System.out.println("Student deleted successfully!");
+        if (students.remove(id) != null) {
+            dataStorage.saveStudents(new ArrayList<>(students.values()));
+            System.out.println("✅ Student deleted successfully!");
             return true;
-        } else {
-            System.out.println("Student not found!");
-            return false;
         }
+        System.out.println("⚠️ Student not found!");
+        return false;
     }
 
     public void addSubjectToStudent(String studentId, Subject subject) {
         Student student = searchById(studentId);
         if (student != null) {
             student.addSubject(subject);
-            System.out.println("Subject added to student successfully!");
+            dataStorage.saveStudents(new ArrayList<>(students.values()));
+            System.out.println("✅ Subject added successfully!");
         } else {
-            System.out.println("Student not found!");
+            System.out.println("⚠️ Student not found!");
         }
     }
 
@@ -52,16 +60,16 @@ public class StudentManagementSystem {
             System.out.println(student);
             student.displaySubjects();
         } else {
-            System.out.println("Student not found!");
+            System.out.println("⚠️ Student not found!");
         }
     }
 
     public void displayAllStudents() {
         if (students.isEmpty()) {
-            System.out.println("No students in the system.");
+            System.out.println("📭 No students in the system.");
         } else {
-            System.out.println("All Students:");
-            for (Student s : students) {
+            System.out.println("👥 All Students:");
+            for (Student s : students.values()) {
                 System.out.println(s);
             }
         }
@@ -83,71 +91,58 @@ public class StudentManagementSystem {
         boolean running = true;
         while (running) {
             showMenu();
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // consume newline
+            try {
+                int choice = scanner.nextInt();
+                scanner.nextLine();
 
-            switch (choice) {
-                case 1:
-                    System.out.print("Enter student name: ");
-                    String name = scanner.nextLine();
-                    System.out.print("Enter student ID: ");
-                    String id = scanner.nextLine();
-                    System.out.print("Enter student major: ");
-                    String major = scanner.nextLine();
-                    addStudent(new Student(name, id, major));
-                    break;
-                case 2:
-                    System.out.print("Enter student ID: ");
-                    id = scanner.nextLine();
-                    Student student = searchById(id);
-                    if (student != null) {
-                        System.out.println("Found: " + student);
-                    } else {
-                        System.out.println("Student not found!");
-                    }
-                    break;
-                case 3:
-                    System.out.print("Enter student ID to delete: ");
-                    id = scanner.nextLine();
-                    deleteStudent(id);
-                    break;
-                case 4:
-                    System.out.print("Enter student ID: ");
-                    id = scanner.nextLine();
-                    System.out.print("Enter subject name: ");
-                    String subjName = scanner.nextLine();
-                    System.out.print("Enter subject hours: ");
-                    int hours = scanner.nextInt();
-                    System.out.print("Enter subject grade: ");
-                    double grade = scanner.nextDouble();
-                    scanner.nextLine(); // consume newline
-                    try {
-                        addSubjectToStudent(id, new Subject(subjName, hours, grade));
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Error: " + e.getMessage());
-                    }
-                    break;
-                case 5:
-                    System.out.print("Enter student ID: ");
-                    id = scanner.nextLine();
-                    displayStudent(id);
-                    break;
-                case 6:
-                    displayAllStudents();
-                    break;
-                case 7:
-                    running = false;
-                    System.out.println("Exiting...");
-                    break;
-                default:
-                    System.out.println("Invalid option! Please try again.");
+                switch (choice) {
+                    case 1:
+                        System.out.print("Enter student name: "); String name = scanner.nextLine();
+                        System.out.print("Enter student ID: "); String id = scanner.nextLine();
+                        System.out.print("Enter student major: "); String major = scanner.nextLine();
+                        addStudent(new Student(name, id, major));
+                        break;
+                    case 2:
+                        System.out.print("Enter student ID: "); id = scanner.nextLine();
+                        Student s = searchById(id);
+                        System.out.println(s != null ? "Found: " + s : "⚠️ Student not found!");
+                        break;
+                    case 3:
+                        System.out.print("Enter student ID to delete: "); id = scanner.nextLine();
+                        deleteStudent(id);
+                        break;
+                    case 4:
+                        System.out.print("Enter student ID: "); id = scanner.nextLine();
+                        System.out.print("Enter subject name: "); String subj = scanner.nextLine();
+                        System.out.print("Enter subject hours: "); int hrs = scanner.nextInt();
+                        System.out.print("Enter subject grade: "); double grd = scanner.nextDouble();
+                        scanner.nextLine();
+                        try { addSubjectToStudent(id, new Subject(subj, hrs, grd)); }
+                        catch (IllegalArgumentException e) { System.out.println("❌ " + e.getMessage()); }
+                        break;
+                    case 5:
+                        System.out.print("Enter student ID: "); id = scanner.nextLine();
+                        displayStudent(id);
+                        break;
+                    case 6:
+                        displayAllStudents();
+                        break;
+                    case 7:
+                        running = false;
+                        System.out.println("👋 Exiting...");
+                        break;
+                    default:
+                        System.out.println("⚠️ Invalid option!");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("⚠️ Invalid input! Please enter a number.");
+                scanner.nextLine();
             }
         }
         scanner.close();
     }
 
     public static void main(String[] args) {
-        StudentManagementSystem sms = new StudentManagementSystem();
-        sms.run();
+        new StudentManagementSystem().run();
     }
 }

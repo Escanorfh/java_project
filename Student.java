@@ -6,6 +6,11 @@ public class Student {
     private String major;
     private ArrayList<Subject> subjects;
 
+    // Required for Gson deserialization
+    public Student() {
+        this.subjects = new ArrayList<>();
+    }
+
     public Student(String name, String id, String major) {
         this.name = name;
         this.id = id;
@@ -13,37 +18,14 @@ public class Student {
         this.subjects = new ArrayList<>();
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getMajor() {
-        return major;
-    }
-
-    public void setMajor(String major) {
-        this.major = major;
-    }
-
-    public ArrayList<Subject> getSubjects() {
-        return subjects;
-    }
-
-    public void addSubject(Subject subject) {
-        subjects.add(subject);
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getMajor() { return major; }
+    public void setMajor(String major) { this.major = major; }
+    public ArrayList<Subject> getSubjects() { return subjects; }
+    public void addSubject(Subject subject) { subjects.add(subject); }
 
     public double calculateGPA() {
         if (subjects.isEmpty()) return 0.0;
@@ -69,9 +51,7 @@ public class Student {
             System.out.println("No subjects enrolled.");
         } else {
             System.out.println("Subjects:");
-            for (Subject s : subjects) {
-                System.out.println(s);
-            }
+            for (Subject s : subjects) System.out.println(s);
         }
     }
 

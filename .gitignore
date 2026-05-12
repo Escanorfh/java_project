@@ -1,0 +1,19 @@
+# Compiled Java files
+*.class
+
+# JSON data file (عشان متبعتش بيانات حقيقية على الـ repo)
+students_data.json
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+bin/
+target/
+
+# OS files
+.DS_Store
+Thumbs.db
